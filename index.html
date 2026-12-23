@@ -13134,5 +13134,97 @@ table{width:100%;border-collapse:collapse;margin:10px 0}th,td{padding:6px;border
       wrong && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "bad", role: "alert", children: "That is not it. Try again." })
     ] });
   }
+  function Explore({ rng, done, miss, paused }) {
+    const relics = (0, import_react.useMemo)(() => genRelics(makeRng(rng)), [rng]);
+    const [pos, setPos] = (0, import_react.useState)({ x: 1, y: 1 });
+    const [found, setFound] = (0, import_react.useState)([]);
+    const canvas = (0, import_react.useRef)(null);
+    const move = (dx, dy) => {
+      const x = pos.x + dx, y = pos.y + dy;
+      if (HALL[y][x] === "#") return;
+      setPos({ x, y });
+      const hit = relics.findIndex((q) => q.x === x && q.y === y);
+      if (hit >= 0 && !found.includes(hit)) setFound([...found, hit]);
+    };
+    useKeys((k) => {
+      const d = {
+        ArrowUp: [0, -1],
+        ArrowDown: [0, 1],
+        ArrowLeft: [-1, 0],
+        ArrowRight: [1, 0],
+        w: [0, -1],
+        s: [0, 1],
+        a: [-1, 0],
+        d: [1, 0]
+      };
+      const m = d[k] || d[k.toLowerCase()];
+      if (m && found.length < 4) move(...m);
+    }, paused);
+    (0, import_react.useEffect)(() => {
+      const g = canvas.current?.getContext("2d");
+      if (!g) return;
+      const S = 40;
+      g.clearRect(0, 0, 440, 360);
+      HALL.forEach((row, y) => [...row].forEach((c, x) => {
+        g.fillStyle = c === "#" ? "#2a2463" : "#0d1230";
+        g.fillRect(x * S, y * S, S - 1, S - 1);
+      }));
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      const cx = pos.x * S + 20, cy = pos.y * S + 20;
+      g.fillStyle = "#5aa9ff";
+      g.beginPath();
+      g.arc(cx, cy, 12, 0, Math.PI * 2);
+      g.fill();
+      const fog = g.createRadialGradient(cx, cy, 70, cx, cy, 230);
+      fog.addColorStop(0, "rgba(3,4,14,0)");
+      fog.addColorStop(1, "rgba(3,4,14,0.65)");
+      g.fillStyle = fog;
+      g.fillRect(0, 0, 440, 360);
+      relics.forEach((q, i) => {
+        if (found.includes(i)) return;
+        g.fillStyle = "#e8c15a";
+        g.shadowColor = "#e8c15a";
+        g.shadowBlur = 16;
+        g.font = "24px serif";
+        g.fillText("✦", q.x * S + 20, q.y * S + 20);
+        g.shadowBlur = 0;
+      });
+    }, [pos, found, relics]);
+    return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "stage", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Recover the four sextant parts" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "muted", children: "Arrow keys, WASD or the pad. Parts glow faintly in the dark." }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("canvas", { ref: canvas, width: 440, height: 360, className: "hall", "aria-label": `Hall map. You are at column ${pos.x}, row ${pos.y}.` }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", { className: "inventory", children: [
+        found.map((i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
+          "Part ",
+          NUMERALS[relics[i].order],
+          " bears ",
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: relics[i].digit })
+        ] }, i)),
+        found.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { className: "muted", children: "Nothing found yet." })
+      ] }),
+      found.length < 4 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "dpad", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { className: "btn up", onClick: () => move(0, -1), "aria-label": "Move up", children: "▲" }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { className: "btn left", onClick: () => move(-1, 0), "aria-label": "Move left", children: "◀" }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { className: "btn down", onClick: () => move(0, 1), "aria-label": "Move down", children: "▼" }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { className: "btn right", onClick: () => move(1, 0), "aria-label": "Move right", children: "▶" })
+      ] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+        Answer,
+        {
+          numeric: true,
+          label: "The seal opens to the four digits, in order of part I to IV",
+          check: (v) => {
+            if (v === relicCode(relics)) {
+              done();
+              return true;
+            }
+            miss();
+            return false;
+          }
+        }
+      )
+    ] });
+  }
 })();
 </script></body></html>
