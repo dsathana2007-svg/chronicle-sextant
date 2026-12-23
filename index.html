@@ -12873,5 +12873,56 @@ table{width:100%;border-collapse:collapse;margin:10px 0}th,td{padding:6px;border
     }
   });
 
+  // src/main.tsx
+  var import_client = __toESM(require_client(), 1);
+
+  // src/App.tsx
+  var import_react3 = __toESM(require_react(), 1);
+
+  // src/levels/levels.ts
+  var LEVELS = [
+    {
+      name: "The Awakening",
+      difficulty: "Easy",
+      eventSeconds: 100,
+      brief: "Walk the dark hall, recover four sextant parts and open the first seal.",
+      stages: [{ kind: "explore" }]
+    },
+    {
+      name: "The Lost Timeline",
+      difficulty: "Medium",
+      eventSeconds: 150,
+      brief: "Put history back in order, break a cipher and complete a pattern.",
+      stages: [{ kind: "timeline", n: 5 }, { kind: "cipher", hard: false }, { kind: "sequence" }]
+    },
+    {
+      name: "The Forgotten Dimension",
+      difficulty: "Hard",
+      eventSeconds: 150,
+      brief: "Repeat the rune songs, then recall what you saw in the vault.",
+      stages: [{ kind: "runes", rounds: [4, 5, 6] }, { kind: "observe", seconds: 8 }]
+    },
+    {
+      name: "The Final Descent",
+      difficulty: "Very hard",
+      eventSeconds: 240,
+      brief: "Quench the cores, measure the sands and deduce the keepers’ lock.",
+      stages: [{ kind: "lights", size: 4, moves: 5 }, { kind: "vessels" }, { kind: "lock" }]
+    },
+    {
+      name: "The Chronicle Ultimatum",
+      difficulty: "Expert",
+      eventSeconds: 300,
+      brief: "Every skill at once: memory, decoding, order and logic.",
+      stages: [
+        { kind: "flash", length: 8, reverse: true },
+        { kind: "cipher", hard: true },
+        { kind: "timeline", n: 7 },
+        { kind: "lights", size: 4, moves: 7 },
+        { kind: "lock" }
+      ]
+    }
+  ];
+
 })();
 </script></body></html>
