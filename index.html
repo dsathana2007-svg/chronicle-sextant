@@ -13519,5 +13519,107 @@ table{width:100%;border-collapse:collapse;margin:10px 0}th,td{padding:6px;border
     }
   }
 
+  // src/levels/LevelRunner.tsx
+  var import_jsx_runtime2 = __toESM(require_jsx_runtime(), 1);
+  var scoreFor = (level, seconds, mistakes) => (level + 1) * 1e3 + Math.max(0, 600 - seconds * 2) - Math.min(500, mistakes * 50);
+  function LevelRunner({ level, seed, canPause, onComplete, onExit }) {
+    const L = LEVELS[level];
+    const [stage, setStage] = (0, import_react2.useState)(0);
+    const [run, setRun] = (0, import_react2.useState)(0);
+    const [paused, setPaused] = (0, import_react2.useState)(false);
+    const [mistakes, setMistakes] = (0, import_react2.useState)(0);
+    const [seconds, setSeconds] = (0, import_react2.useState)(0);
+    const started = (0, import_react2.useRef)(Date.now());
+    const pausedAt = (0, import_react2.useRef)(0);
+    const finished = (0, import_react2.useRef)(false);
+    (0, import_react2.useEffect)(() => {
+      if (paused) return;
+      const id = setInterval(() => setSeconds(Math.floor((Date.now() - started.current) / 1e3)), 250);
+      return () => clearInterval(id);
+    }, [paused]);
+    const toggle = () => {
+      if (!canPause) return;
+      if (paused) started.current += Date.now() - pausedAt.current;
+      else pausedAt.current = Date.now();
+      setPaused(!paused);
+    };
+    (0, import_react2.useEffect)(() => {
+      const on = (e) => {
+        if (e.key === "Escape") toggle();
+      };
+      window.addEventListener("keydown", on);
+      return () => window.removeEventListener("keydown", on);
+    });
+    const restart = () => {
+      started.current = Date.now();
+      finished.current = false;
+      setStage(0);
+      setMistakes(0);
+      setSeconds(0);
+      setPaused(false);
+      setRun(run + 1);
+    };
+    const done = () => {
+      if (finished.current) return;
+      if (stage + 1 < L.stages.length) {
+        setStage(stage + 1);
+        return;
+      }
+      finished.current = true;
+      const s = Math.floor((Date.now() - started.current) / 1e3);
+      onComplete({ score: scoreFor(level, s, mistakes), seconds: s, mistakes });
+    };
+    return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("section", { className: "play", "data-seed": seed, "data-level": level, "data-stage": stage, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("header", { className: "hud", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("small", { children: [
+            "Level ",
+            level + 1,
+            " · ",
+            L.difficulty
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h2", { children: L.name })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "stats", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { children: [
+            "Step ",
+            stage + 1,
+            "/",
+            L.stages.length
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { children: [
+            seconds,
+            "s"
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { children: [
+            "Misses ",
+            mistakes
+          ] })
+        ] }),
+        canPause && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "row", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { className: "btn small", onClick: toggle, children: paused ? "Resume" : "Pause" }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { className: "btn small", onClick: restart, children: "Restart" }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { className: "btn small", onClick: onExit, children: "Exit" })
+        ] })
+      ] }),
+      paused && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "card center", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h3", { children: "Paused" }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { children: "The puzzle is hidden while the clock is stopped." }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { className: "btn gold", onClick: toggle, children: "Resume" })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "card", style: { display: paused ? "none" : void 0 }, children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+        Stage,
+        {
+          stage: L.stages[stage],
+          rng: `${seed}:${level}:${stage}`,
+          paused,
+          done,
+          miss: () => setMistakes((m) => m + 1)
+        },
+        `${run}:${stage}`
+      ) })
+    ] });
+  }
+
 })();
 </script></body></html>
