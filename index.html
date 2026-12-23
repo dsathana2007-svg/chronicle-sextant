@@ -13648,5 +13648,22 @@ table{width:100%;border-collapse:collapse;margin:10px 0}th,td{padding:6px;border
     }
   };
 
+  // src/storage.ts
+  var KEY = "chronicle-sextant-v1";
+  var emptySave = () => ({ name: "", unlocked: 1, best: [0, 0, 0, 0, 0] });
+  function load() {
+    try {
+      return { ...emptySave(), ...JSON.parse(localStorage.getItem(KEY) || "{}") };
+    } catch {
+      return emptySave();
+    }
+  }
+  function persist(s) {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(s));
+    } catch {
+    }
+  }
+
 })();
 </script></body></html>
