@@ -13665,5 +13665,162 @@ table{width:100%;border-collapse:collapse;margin:10px 0}th,td{padding:6px;border
     }
   }
 
+  // src/App.tsx
+  var import_jsx_runtime3 = __toESM(require_jsx_runtime(), 1);
+  var SAMPLE = [["Sample: Orion", 16840], ["Sample: Kavya", 15210], ["Sample: Mateo", 13975], ["Sample: Aiko", 11020], ["Sample: Zanele", 8430]];
+  var newSeed = () => `solo-${Date.now()}-${Math.random()}`;
+  var clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  function App() {
+    const [save, setSave] = (0, import_react3.useState)(load);
+    const [screen, setScreen] = (0, import_react3.useState)({ at: "home" });
+    const update = (s) => {
+      setSave(s);
+      persist(s);
+    };
+    const go = (s) => {
+      setScreen(s);
+      window.scrollTo(0, 0);
+    };
+    const gated = (next) => go(save.name ? next : { at: "register", next });
+    const total = save.best.reduce((a, b) => a + b, 0);
+    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("main", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("nav", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: "link brand", onClick: () => go({ at: "home" }), children: "⌖ CHRONICLE SEXTANT" }),
+        save.name && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: "link", onClick: () => go({ at: "register", next: { at: "home" } }), children: save.name })
+      ] }),
+      screen.at === "home" && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("section", { className: "hero", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "emblem", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { children: "⌖" }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("h1", { children: [
+          "Chronicle",
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("br", {}),
+          "Sextant"
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "tag", children: "Five levels. One moment. Find your place in time." }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "menu", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: "btn gold", onClick: () => gated({ at: "map", practice: false }), children: "Start Game" }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: "btn", onClick: () => go({ at: "map", practice: true }), children: "Practice Mode" }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: "btn blue", onClick: () => gated({ at: "event" }), children: "Global Record Event" }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: "btn", onClick: () => go({ at: "how" }), children: "How to Play" }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: "btn", onClick: () => go({ at: "board" }), children: "Leaderboard" })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "notice", children: "Prototype. There is no live multiplayer yet, and every player count shown is simulated." })
+      ] }),
+      screen.at === "register" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Register, { name: save.name, onDone: (name) => {
+        update({ ...save, name });
+        go(screen.next);
+      } }),
+      screen.at === "map" && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("section", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("h2", { children: screen.practice ? "Practice Mode" : "The voyage" }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "muted", children: screen.practice ? "All levels open. Nothing is recorded." : `Finish a level to unlock the next. Total score: ${total}.` }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("ol", { className: "map", children: LEVELS.map((l, i) => {
+          const locked = !screen.practice && i >= save.unlocked;
+          return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("button", { className: "node", disabled: locked, onClick: () => go({ at: "play", level: i, practice: screen.practice, seed: newSeed() }), children: [
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "num", children: locked ? "🔒" : i + 1 }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("small", { children: l.difficulty }),
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("b", { children: l.name }),
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("em", { children: l.brief }),
+              !screen.practice && save.best[i] > 0 && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("small", { className: "best", children: [
+                "Best ",
+                save.best[i]
+              ] })
+            ] })
+          ] }) }, l.name);
+        }) }),
+        !screen.practice && total > 0 && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: "btn small", onClick: () => update({ ...emptySave(), name: save.name }), children: "Reset progress" })
+      ] }),
+      screen.at === "play" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+        LevelRunner,
+        {
+          level: screen.level,
+          seed: screen.seed,
+          canPause: true,
+          onExit: () => go({ at: "map", practice: screen.practice }),
+          onComplete: (result) => {
+            if (!screen.practice) {
+              const best = save.best.slice();
+              best[screen.level] = Math.max(best[screen.level], result.score);
+              update({ ...save, best, unlocked: Math.max(save.unlocked, Math.min(5, screen.level + 2)) });
+            }
+            go({ at: "done", level: screen.level, practice: screen.practice, result });
+          }
+        },
+        screen.seed
+      ),
+      screen.at === "done" && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("section", { className: "card center", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("p", { className: "tag", children: [
+          "Level ",
+          screen.level + 1,
+          " complete"
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("h2", { children: LEVELS[screen.level].name }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "big", children: screen.result.score }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("p", { children: [
+          screen.result.seconds,
+          "s · ",
+          screen.result.mistakes,
+          " misses",
+          screen.practice ? " · practice, not recorded" : ""
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "row", children: [
+          screen.level < 4 && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: "btn gold", onClick: () => go({ at: "play", level: screen.level + 1, practice: screen.practice, seed: newSeed() }), children: "Next level" }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: "btn", onClick: () => go({ at: "play", level: screen.level, practice: screen.practice, seed: newSeed() }), children: "Play again" }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: "btn", onClick: () => go({ at: "map", practice: screen.practice }), children: "Level map" })
+        ] })
+      ] }),
+      screen.at === "event" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(GlobalEvent, { name: save.name, onExit: () => go({ at: "home" }) }),
+      screen.at === "how" && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("section", { className: "card", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("h2", { children: "How to Play" }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("ul", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("li", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("b", { children: "Start Game:" }),
+            " five levels in order, with your best scores saved on this device."
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("li", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("b", { children: "Practice:" }),
+            " open any level. Nothing is recorded."
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("li", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("b", { children: "Global Record Event:" }),
+            " a rehearsal on a shared clock. Levels change for everyone when the window closes, so there is no pause."
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("li", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("b", { children: "Score:" }),
+            " 1,000 × level number, plus up to 600 for speed, minus 50 per miss (at most 500)."
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("li", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("b", { children: "Keyboard:" }),
+            " arrows or WASD to move, 1–6 for runes, Enter to submit, Esc to pause."
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("li", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("b", { children: "Touch:" }),
+            " every action has an on-screen button."
+          ] })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("h3", { children: "The levels" }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("ol", { children: LEVELS.map((l) => /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("li", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("b", { children: l.name }),
+          ": ",
+          l.brief
+        ] }, l.name)) })
+      ] }),
+      screen.at === "board" && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("section", { className: "card", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("h2", { children: "Leaderboard" }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "notice", children: "Sample data. These rivals are invented; only your row is real, and it lives on this device." }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("table", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("tr", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("th", { children: "#" }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("th", { children: "Player" }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("th", { children: "Score" })
+          ] }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("tbody", { children: [...SAMPLE, [save.name || "You", total]].slice().sort((a, b) => b[1] - a[1]).map(([n, s], i) => /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("tr", { className: n === (save.name || "You") ? "me" : "", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("td", { children: i + 1 }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("td", { children: n }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("td", { children: s })
+          ] }, n + i)) })
+        ] })
+      ] })
+    ] });
+  }
 })();
 </script></body></html>
