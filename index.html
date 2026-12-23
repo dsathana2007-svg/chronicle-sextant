@@ -13226,5 +13226,51 @@ table{width:100%;border-collapse:collapse;margin:10px 0}th,td{padding:6px;border
       )
     ] });
   }
+  function Timeline({ rng, done, miss, n }) {
+    const t = (0, import_react.useMemo)(() => genTimeline(makeRng(rng), n), [rng, n]);
+    const [order, setOrder] = (0, import_react.useState)(t.start);
+    const [msg, setMsg] = (0, import_react.useState)("");
+    const swap = (i, j) => {
+      const a = order.slice();
+      [a[i], a[j]] = [a[j], a[i]];
+      setOrder(a);
+      setMsg("");
+    };
+    return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "stage", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Restore the timeline" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "muted", children: "Earliest at the top." }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", { className: "clues", children: t.clues.map((c) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: c }, c)) }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ol", { className: "timeline", children: order.map((e, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { "data-event": e, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: e }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { className: "btn small", disabled: i === 0, onClick: () => swap(i, i - 1), "aria-label": `Move ${e} earlier`, children: "▲" }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { className: "btn small", disabled: i === n - 1, onClick: () => swap(i, i + 1), "aria-label": `Move ${e} later`, children: "▼" })
+      ] }, e)) }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { className: "btn gold", onClick: () => {
+        if (order.join() === t.answer.join()) done();
+        else {
+          miss();
+          setMsg("The timeline still fractures.");
+        }
+      }, children: "Seal the timeline" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "bad", role: "alert", children: msg })
+    ] });
+  }
+  function Cipher({ rng, done, miss, hard }) {
+    const c = (0, import_react.useMemo)(() => genCipher(makeRng(rng), hard), [rng, hard]);
+    return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "stage", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Decode the inscription" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "cipher", children: c.text }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: c.hint }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "alphabet", children: "ABCDEFGHIJKLMNOPQRSTUVWXYZ" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Answer, { label: "Original word", check: (v) => {
+        if (v.toUpperCase() === c.word) {
+          done();
+          return true;
+        }
+        miss();
+        return false;
+      } })
+    ] });
+  }
 })();
 </script></body></html>
