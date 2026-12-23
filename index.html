@@ -3,6 +3,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chronicle Sextant</title>
 <meta name="claude:search" content="Chronicle Sextant is a five-level browser puzzle game prototype with exploration, ciphers, memory and logic challenges. It has practice mode, a solo rehearsal of a synchronized event with simulated player counts, and a sample leaderboard, in a navy, purple and gold theme.">
-</head>
+<style>
+:root{--navy:#070a1f;--panel:#10153a;--line:#2e357a;--purple:#7b4dd9;--gold:#e8c15a;--blue:#3d8bff;--text:#eef0ff;--muted:#a5abd6;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#2a1760 0,#070a1f 55%,#020208 100%) fixed;color:var(--text);font:16px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:12px 16px 48px}
+nav{display:flex;justify-content:space-between;gap:8px;margin-bottom:12px}
+h1,h2,h3,.brand,.tag{font-family:Georgia,'Times New Roman',serif}
+h1{font-size:clamp(40px,12vw,72px);line-height:1;margin:8px 0;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);text-shadow:0 0 32px #e8c15a55}
+h2{margin:4px 0 8px}h3{margin:0 0 8px;color:var(--gold)}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.link{background:none;border:0;padding:6px 0;color:var(--muted)}.brand{color:var(--gold);letter-spacing:.1em}
+.btn{background:#1a2056;border:1px solid var(--line);border-radius:10px;padding:10px 18px;min-height:44px}
+</style></head>
 <body><div id="root"></div>
 </body></html>
