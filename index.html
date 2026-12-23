@@ -13272,5 +13272,72 @@ table{width:100%;border-collapse:collapse;margin:10px 0}th,td{padding:6px;border
       } })
     ] });
   }
+  function Sequence({ rng, done, miss }) {
+    const q = (0, import_react.useMemo)(() => genSequence(makeRng(rng)), [rng]);
+    return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "stage", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Which number comes next?" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { className: "cipher", children: [
+        q.shown.join("  ·  "),
+        "  ·  ?"
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Answer, { numeric: true, label: "Next number", check: (v) => {
+        if (Number(v) === q.answer) {
+          done();
+          return true;
+        }
+        miss();
+        return false;
+      } })
+    ] });
+  }
+  var RUNES = ["ᚠ", "ᚱ", "ᛉ", "ᛟ", "ᚺ", "ᛞ"];
+  function Runes({ rng, done, miss, paused, rounds }) {
+    const [round, setRound] = (0, import_react.useState)(0);
+    const [tick, setTick] = (0, import_react.useState)(0);
+    const [typed, setTyped] = (0, import_react.useState)(0);
+    const [msg, setMsg] = (0, import_react.useState)("Watch closely…");
+    const seq = (0, import_react.useMemo)(() => genRunes(makeRng(`${rng}:${round}`), rounds[round]), [rng, round, rounds]);
+    const playing = tick < seq.length * 2 + 2;
+    const lit = playing && tick >= 2 && tick % 2 === 0 ? seq[(tick - 2) / 2] : -1;
+    useTicker(() => setTick((t) => t + 1), 330, paused || !playing);
+    const tap = (i) => {
+      if (playing || paused) return;
+      if (seq[typed] !== i) {
+        miss();
+        setTyped(0);
+        setTick(0);
+        setMsg("Wrong rune. Watch again.");
+        return;
+      }
+      if (typed + 1 < seq.length) {
+        setTyped(typed + 1);
+        return;
+      }
+      if (round + 1 === rounds.length) {
+        done();
+        return;
+      }
+      setRound(round + 1);
+      setTyped(0);
+      setTick(0);
+      setMsg("Good. A longer song follows.");
+    };
+    useKeys((k) => {
+      if (/^[1-6]$/.test(k)) tap(Number(k) - 1);
+    }, paused);
+    return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "stage", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", { children: [
+        "Rune song ",
+        round + 1,
+        " of ",
+        rounds.length
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { role: "status", children: playing ? msg : `Your turn: ${typed} of ${seq.length}` }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "runes", "data-playing": playing, children: RUNES.map((r, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", { className: "rune" + (lit === i ? " lit" : ""), disabled: playing, onClick: () => tap(i), "aria-label": `Rune ${i + 1}`, children: [
+        r,
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: i + 1 })
+      ] }, r)) })
+    ] });
+  }
 })();
 </script></body></html>
