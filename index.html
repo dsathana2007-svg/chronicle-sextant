@@ -13621,5 +13621,32 @@ table{width:100%;border-collapse:collapse;margin:10px 0}th,td{padding:6px;border
     ] });
   }
 
+  // src/eventService.ts
+  var LOBBY_SECONDS = 15;
+  var LocalRehearsal = class {
+    seed;
+    startAt;
+    constructor(created = Date.now()) {
+      this.startAt = created + LOBBY_SECONDS * 1e3;
+      this.seed = `rehearsal-${created}`;
+    }
+    now() {
+      return Date.now();
+    }
+    // server time in a real build
+    stateAt(t) {
+      const since = (t - this.startAt) / 1e3;
+      const joined = Math.min(1, Math.max(0.05, (since + LOBBY_SECONDS) / LOBBY_SECONDS));
+      const simulatedPlayers = Math.round(2400 * joined + 37 * Math.sin(t / 4e3));
+      if (since < 0) return { phase: "lobby", level: 0, secondsLeft: Math.ceil(-since), simulatedPlayers };
+      let end = 0;
+      for (let i = 0; i < LEVELS.length; i++) {
+        end += LEVELS[i].eventSeconds;
+        if (since < end) return { phase: "level", level: i, secondsLeft: Math.ceil(end - since), simulatedPlayers };
+      }
+      return { phase: "finale", level: LEVELS.length - 1, secondsLeft: 0, simulatedPlayers };
+    }
+  };
+
 })();
 </script></body></html>
