@@ -13016,5 +13016,70 @@ table{width:100%;border-collapse:collapse;margin:10px 0}th,td{padding:6px;border
     }
     return { shown: s.slice(0, 5), answer: s[5] };
   }
+  var GLYPHS = ["☀", "☾", "★", "♜", "⚓", "♣", "♦", "✚"];
+  function genGrid(r) {
+    const grid = Array.from({ length: 16 }, () => GLYPHS[int(r, 0, GLYPHS.length - 1)]);
+    const ask = shuffle(r, grid.map((_, i) => i)).slice(0, 3);
+    return { grid, ask };
+  }
+  var genRunes = (r, len) => Array.from({ length: len }, () => int(r, 0, 5));
+  var genDigits = (r, len) => Array.from({ length: len }, () => int(r, 0, 9)).join("");
+  function press(board, size, i) {
+    const b = board.slice();
+    const x = i % size, y = Math.floor(i / size);
+    for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const a = x + dx, c = y + dy;
+      if (a >= 0 && a < size && c >= 0 && c < size) b[c * size + a] = !b[c * size + a];
+    }
+    return b;
+  }
+  function genLights(r, size, moves) {
+    const solution = shuffle(r, Array.from({ length: size * size }, (_, i) => i)).slice(0, moves);
+    let board = Array(size * size).fill(false);
+    solution.forEach((i) => board = press(board, size, i));
+    if (!board.some(Boolean)) board = press(board, size, solution[0]);
+    return { board, solution };
+  }
+  var VESSELS = [{ caps: [8, 5, 3], target: 4 }, { caps: [12, 7, 5], target: 6 }, { caps: [10, 7, 3], target: 5 }];
+  var genVessels = (r) => VESSELS[int(r, 0, VESSELS.length - 1)];
+  function pour(state, caps, from, to) {
+    const s = state.slice();
+    const amt = Math.min(s[from], caps[to] - s[to]);
+    s[from] -= amt;
+    s[to] += amt;
+    return s;
+  }
+  function score(code, guess) {
+    let exact = 0, near = 0;
+    [...guess].forEach((d, i) => {
+      if (code[i] === d) exact++;
+      else if (code.includes(d)) near++;
+    });
+    return { exact, near };
+  }
+  function genLock(r) {
+    const all = [];
+    const D = "123456";
+    for (const a of D) for (const b of D) for (const c of D)
+      if (a !== b && b !== c && a !== c) all.push(a + b + c);
+    const code = all[int(r, 0, all.length - 1)];
+    let left = all;
+    const clues = [];
+    for (const guess of shuffle(r, all)) {
+      if (left.length === 1) break;
+      if (guess === code) continue;
+      const s = score(code, guess);
+      const next = left.filter((c) => {
+        const t = score(c, guess);
+        return t.exact === s.exact && t.near === s.near;
+      });
+      if (next.length < left.length * 0.6 || left.length < 6 && next.length < left.length) {
+        clues.push({ guess, ...s });
+        left = next;
+      }
+    }
+    return { code, clues };
+  }
+
 })();
 </script></body></html>
