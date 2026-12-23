@@ -13388,5 +13388,111 @@ table{width:100%;border-collapse:collapse;margin:10px 0}th,td{padding:6px;border
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { className: "btn", onClick: () => setBoard(start), children: "Reset cores" })
     ] });
   }
+  function Vessels({ rng, done }) {
+    const v = (0, import_react.useMemo)(() => genVessels(makeRng(rng)), [rng]);
+    const initial = [v.caps[0], 0, 0];
+    const [s, setS] = (0, import_react.useState)(initial);
+    const [sel, setSel] = (0, import_react.useState)(-1);
+    const tap = (i) => {
+      if (sel < 0) {
+        if (s[i] > 0) setSel(i);
+        return;
+      }
+      if (sel !== i) {
+        const n = pour(s, v.caps, sel, i);
+        setS(n);
+        if (n.includes(v.target)) done();
+      }
+      setSel(-1);
+    };
+    return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "stage", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", { children: [
+        "Measure exactly ",
+        v.target,
+        " grains of time"
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "muted", children: sel < 0 ? "Pick a glass to pour from." : "Now pick where to pour it." }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "vessels", children: s.map((amt, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", { className: "vessel" + (sel === i ? " sel" : ""), onClick: () => tap(i), "aria-label": `Glass of ${v.caps[i]}, holding ${amt}`, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "glass", style: { height: `${v.caps[i] * 14}px` }, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sand", style: { height: `${amt / v.caps[i] * 100}%` } }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("b", { children: [
+          amt,
+          " / ",
+          v.caps[i]
+        ] })
+      ] }, i)) }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { className: "btn", onClick: () => {
+        setS(initial);
+        setSel(-1);
+      }, children: "Reset glasses" })
+    ] });
+  }
+  function Lock({ rng, done, miss }) {
+    const l = (0, import_react.useMemo)(() => genLock(makeRng(rng)), [rng]);
+    return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "stage", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "The keepers’ lock" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Three different digits from 1 to 6. Combine every keeper’s clue." }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "muted", children: "In a team version these clues would be split between players. Here you hold them all." }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", { className: "lock", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "Keeper tried" }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "Right place" }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", { children: "Wrong place" })
+        ] }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: l.clues.map((c) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: c.guess }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: c.exact }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: c.near })
+        ] }, c.guess)) })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Answer, { numeric: true, label: "Code", check: (v) => {
+        if (v === l.code) {
+          done();
+          return true;
+        }
+        miss();
+        return false;
+      } })
+    ] });
+  }
+  function Flash({ rng, done, miss, paused, length, reverse }) {
+    const [attempt, setAttempt] = (0, import_react.useState)(0);
+    const [left, setLeft] = (0, import_react.useState)(5);
+    const code = (0, import_react.useMemo)(() => genDigits(makeRng(`${rng}:${attempt}`), length), [rng, attempt, length]);
+    useTicker(() => setLeft((l) => l - 1), 1e3, paused || left <= 0);
+    const want = reverse ? [...code].reverse().join("") : code;
+    return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "stage", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "The fading numerals" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
+        "Remember the number, then enter it ",
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: reverse ? "backwards" : "as shown" }),
+        "."
+      ] }),
+      left > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { className: "cipher", role: "status", children: [
+        code,
+        " ",
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("small", { children: [
+          "(",
+          left,
+          "s)"
+        ] })
+      ] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+        Answer,
+        {
+          numeric: true,
+          label: reverse ? "The number, backwards" : "The number",
+          check: (v) => {
+            if (v === want) done();
+            else {
+              miss();
+              setAttempt(attempt + 1);
+              setLeft(5);
+            }
+            return true;
+          }
+        },
+        attempt
+      )
+    ] });
+  }
 })();
 </script></body></html>
