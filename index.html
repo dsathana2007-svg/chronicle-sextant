@@ -13822,5 +13822,113 @@ table{width:100%;border-collapse:collapse;margin:10px 0}th,td{padding:6px;border
       ] })
     ] });
   }
+  function Register({ name, onDone }) {
+    const [v, setV] = (0, import_react3.useState)(name);
+    const ok = /^[\p{L}\p{N} _-]{3,16}$/u.test(v.trim());
+    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("form", { className: "card center", onSubmit: (e) => {
+      e.preventDefault();
+      if (ok) onDone(v.trim());
+    }, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("h2", { children: "Choose your navigator name" }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("label", { children: [
+        "Username",
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("input", { id: "username", value: v, maxLength: 16, autoComplete: "off", onChange: (e) => setV(e.target.value) })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "muted", children: "3–16 letters, numbers, spaces, _ or -. Saved only on this device; this is not an account." }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: "btn gold", disabled: !ok, children: "Continue" })
+    ] });
+  }
+  function GlobalEvent({ name, onExit }) {
+    const [service, setService] = (0, import_react3.useState)(() => new LocalRehearsal());
+    const [, setTick] = (0, import_react3.useState)(0);
+    const [results, setResults] = (0, import_react3.useState)([]);
+    (0, import_react3.useEffect)(() => {
+      const id = setInterval(() => setTick((t) => t + 1), 250);
+      return () => clearInterval(id);
+    }, []);
+    const s = service.stateAt(service.now());
+    const mine = results[s.level];
+    const total = (0, import_react3.useMemo)(() => results.reduce((a, r) => a + (r?.score || 0), 0), [results]);
+    const status = s.phase === "lobby" ? "Global lobby" : s.phase === "level" ? "Event live (rehearsal)" : "Global finale";
+    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("section", { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "eventbar", "data-phase": s.phase, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("small", { children: "Event status" }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("b", { children: status })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("small", { children: "Players (SIMULATED)" }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("b", { children: s.phase === "finale" ? "—" : s.simulatedPlayers.toLocaleString("en-US") })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("small", { children: "Current level" }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("b", { children: s.phase === "level" ? `${s.level + 1} of 5` : "—" })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("small", { children: s.phase === "lobby" ? "Starts in" : "Time left" }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("b", { children: clock(s.secondsLeft) })
+        ] })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "progress", "aria-label": "Your progress", children: LEVELS.map((l, i) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: results[i] ? "ok" : s.phase === "level" && i === s.level ? "now" : s.phase === "finale" || i < s.level ? "missed" : "", children: i + 1 }, l.name)) }),
+      s.phase === "lobby" && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "card center", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("h2", { children: [
+          "Welcome, ",
+          name
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "big", children: s.secondsLeft }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { children: "Level 1 opens for everyone when this reaches zero." }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "notice", children: "A rehearsal that runs entirely on your device. Nobody else is connected, and nothing here counts towards a record." })
+      ] }),
+      s.phase === "level" && !mine && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+        LevelRunner,
+        {
+          level: s.level,
+          seed: service.seed,
+          canPause: false,
+          onExit,
+          onComplete: (r) => setResults((old) => {
+            const n = old.slice();
+            n[s.level] = r;
+            return n;
+          })
+        },
+        `${service.seed}:${s.level}`
+      ),
+      s.phase === "level" && mine && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "card center", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("h2", { children: [
+          "Level ",
+          s.level + 1,
+          " complete"
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "big", children: mine.score }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("p", { children: [
+          "Waiting for the shared transition in ",
+          clock(s.secondsLeft),
+          "."
+        ] })
+      ] }),
+      s.phase === "finale" && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "card center", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("h2", { children: "Global Finale" }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "big", children: total }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("p", { children: [
+          results.filter(Boolean).length,
+          " of 5 levels completed"
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("table", { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("tbody", { children: LEVELS.map((l, i) => /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("tr", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("td", { children: l.name }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("td", { children: results[i] ? results[i].score : "Not finished" })
+        ] }, l.name)) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: "btn gold", onClick: () => {
+          setResults([]);
+          setService(new LocalRehearsal());
+        }, children: "Run another rehearsal" })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { className: "btn small", onClick: onExit, children: "Leave event" })
+    ] });
+  }
+
+  // src/main.tsx
+  var import_jsx_runtime4 = __toESM(require_jsx_runtime(), 1);
+  (0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime4.jsx)(App, {}));
 })();
 </script></body></html>
