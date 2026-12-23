@@ -13339,5 +13339,54 @@ table{width:100%;border-collapse:collapse;margin:10px 0}th,td{padding:6px;border
       ] }, r)) })
     ] });
   }
+  function Observe({ rng, done, miss, paused, seconds }) {
+    const [attempt, setAttempt] = (0, import_react.useState)(0);
+    const [left, setLeft] = (0, import_react.useState)(seconds);
+    const [q, setQ] = (0, import_react.useState)(0);
+    const g = (0, import_react.useMemo)(() => genGrid(makeRng(`${rng}:${attempt}`)), [rng, attempt]);
+    useTicker(() => setLeft((l) => l - 1), 1e3, paused || left <= 0);
+    const cell = g.ask[q];
+    const answer = (glyph) => {
+      if (g.grid[cell] !== glyph) {
+        miss();
+        setAttempt(attempt + 1);
+        setLeft(seconds);
+        setQ(0);
+        return;
+      }
+      if (q === 2) done();
+      else setQ(q + 1);
+    };
+    return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "stage", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "The vault of signs" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { role: "status", children: left > 0 ? `Memorise the signs: ${left}s` : `Question ${q + 1} of 3: what was at row ${Math.floor(cell / 4) + 1}, column ${cell % 4 + 1}?` }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "grid four", children: g.grid.map((s, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "cell" + (left <= 0 && i === cell ? " asked" : ""), children: left > 0 ? s : i === cell ? "?" : "" }, i)) }),
+      left <= 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "choices", children: GLYPHS.map((s) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { className: "btn glyph", onClick: () => answer(s), children: s }, s)) }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "muted", children: "A wrong answer reshuffles the vault." })
+    ] });
+  }
+  function Lights({ rng, done, size, moves }) {
+    const start = (0, import_react.useMemo)(() => genLights(makeRng(rng), size, moves).board, [rng, size, moves]);
+    const [board, setBoard] = (0, import_react.useState)(start);
+    return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "stage", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Quench every core" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "muted", children: "Touching a core flips it and its neighbours. Turn them all dark." }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "grid four", children: board.map((on, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+        "button",
+        {
+          className: "cell core" + (on ? " on" : ""),
+          "aria-label": `Core ${i + 1}, ${on ? "lit" : "dark"}`,
+          onClick: () => {
+            const b = press(board, size, i);
+            setBoard(b);
+            if (!b.some(Boolean)) done();
+          },
+          children: on ? "◉" : "○"
+        },
+        i
+      )) }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { className: "btn", onClick: () => setBoard(start), children: "Reset cores" })
+    ] });
+  }
 })();
 </script></body></html>
